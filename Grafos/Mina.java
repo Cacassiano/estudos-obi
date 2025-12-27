@@ -18,53 +18,63 @@ public class Mina {
                 mina[i][j] = sc.nextInt();
             }
         }
-        System.out.println(countNumPedras(0, 0, 0, mina, new boolean[tamSala][tamSala], new HashSet<>()));
+        System.out.println(countNumPedras(mina));
         sc.close();
         
     }
 
-    static int countNumPedras(int x, int y, int numPedras, int[][] mina, boolean[][] vistos, Set<String> pedras) throws Exception{
-        // Verifica se chegou ao final da sala
-        if (x == tamSala-1 && y == tamSala-1) {
-            return numPedras;            
-        }
-        //  Marca a posicao como visto
-        vistos[x][y] = true;
-
-        // Cria uma lista de caminhos com pedras
-        System.out.println(pedras);
-        int currentNumPedras = Integer.MAX_VALUE;
-        boolean travou = true;
-        for(int i = 0; i< dirx.length; i++) {
-            int novoX = Math.max(Math.min(x + dirx[i], tamSala-1), 0);
-            int novoY = Math.max(Math.min(y + diry[i], tamSala -1), 0);            
-
-            if (vistos[novoX][novoY]) {
-                continue;
-            }
-
-            if (mina[novoX][novoY] != 0) {
-                pedras.add(novoX +" "+ novoY);
-                continue;
-            }
-            travou = false;
-            int novoNumPedras = countNumPedras(novoX, novoY, numPedras, mina, vistos, pedras);
-            if (currentNumPedras> novoNumPedras) {
-                currentNumPedras = novoNumPedras;
-            }
-        }
-        // Caso ele trave não vou conseguir voltar
-        if (travou) {
-            for (String p : pedras) {
-                Thread.sleep(1000);
-                int novoNumPedras = countNumPedras(Integer.parseInt(p.charAt(0)+""), Integer.parseInt(p.charAt(2)+""), numPedras+1, mina, vistos, pedras);
-                if (currentNumPedras > novoNumPedras) {
-                    currentNumPedras = novoNumPedras;
-                }
-            }
-            pedras.clear();
-        }
+    static int countNumPedras(int[][] mina) throws Exception{
         
-        return currentNumPedras;
+        Deque<Integer[]> queue = new LinkedList<>();
+        boolean[][] vistos = new boolean[tamSala][tamSala];
+
+        queue.addFirst(new Integer[]{0, 0});       
+        int numPedras = 0;
+        int numLevelPedras = 0;
+        int numVazios = 1;
+        while (!queue.isEmpty()) {
+            Integer[] pos = queue.pop();
+            int x = pos[0];
+            int y = pos[1];
+            if (x == tamSala-1 && y == tamSala-1) {
+                break;
+            }
+            if (numVazios >0 && mina[x][y] == 1 && numLevelPedras == 0) {
+                queue.addLast(new Integer[]{x, y});
+                continue;
+            } 
+
+            if (numLevelPedras > 0 ) {
+                numLevelPedras--;
+            }
+
+            if (mina[x][y] == 0) {
+                numVazios--;
+            }
+
+            if (x == tamSala-1 && y == tamSala-1) {
+                break;
+            }
+            for(int i = 0; i< dirx.length; i++) {
+                int novoX = Math.max(Math.min(pos[0] + dirx[i], tamSala-1), 0);
+                int novoY = Math.max(Math.min(pos[1] + diry[i], tamSala -1), 0);            
+
+                if (vistos[novoX][novoY]) {
+                    continue;
+                }
+                vistos[novoX][novoY] = true;
+                if (mina[novoX][novoY] == 0) {
+                    numVazios++;
+                }
+                queue.addLast(new Integer[]{novoX, novoY});
+            }
+            if (numVazios  == 0 && numLevelPedras ==0) {
+                numLevelPedras = queue.size();
+                numPedras++;
+            }
+        }
+        return numPedras;
+        
+        
     }
 }
